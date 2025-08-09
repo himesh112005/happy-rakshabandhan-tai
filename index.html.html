@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Rakshabandhan, Tai ❤️</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a0f2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        
+        .container {
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Three.js Canvas */
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            background: radial-gradient(circle at center, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+        }
+        
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 6rem);
+            font-weight: 700;
+            background: linear-gradient(45deg, #ffd700, #ff6b35, #f7931e, #ffd700);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s ease-in-out infinite, zoomIn 2s ease-out;
+            text-shadow: 0 0 50px rgba(255, 215, 0, 0.5);
+            margin-bottom: 1rem;
+        }
+        
+        .hero-subtitle {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            font-weight: 300;
+            color: #ffebb3;
+            opacity: 0;
+            animation: fadeInUp 1.5s ease-out 0.5s forwards;
+            text-shadow: 0 0 20px rgba(255, 235, 179, 0.3);
+        }
+        
+        /* Message Section */
+        .message {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 2rem;
+            position: relative;
+        }
+        
+        .message-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 800px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 0.8s ease;
+        }
+        
+        .message-card.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .message-text {
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            line-height: 1.8;
+            text-align: center;
+            color: #ffebb3;
+            overflow: hidden;
+        }
+        
+        .typewriter {
+            display: inline-block;
+            overflow: hidden;
+            white-space: nowrap;
+            animation: typewriter 4s steps(100) 1s forwards;
+            width: 0;
+        }
+        
+        /* Interactive Section */
+        .interactive {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        
+        .interactive-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            margin-bottom: 3rem;
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+        
+        .interactive-elements {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .interactive-item {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        
+        .interactive-item:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.3);
+            border-color: rgba(255, 215, 0, 0.6);
+        }
+        
+        .interactive-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        /* Closing Section */
+        .closing {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+        
+        .closing-text {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 600;
+            color: #ffd700;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 1s ease;
+        }
+        
+        .closing-text.visible {
+            opacity: 1;
+            transform: scale(1);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        /* Music Control */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 10px 20px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .music-control:hover {
+            background: rgba(255, 215, 0, 0.2);
+            transform: scale(1.1);
+        }
+        
+        /* Floating Particles */
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ffd700;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 6s infinite linear;
+        }
+        
+        /* Animations */
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        @keyframes zoomIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes fadeInUp {
+            0% { transform: translateY(30px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes typewriter {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+        
+        @keyframes glow {
+            0% { text-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+            100% { text-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 215, 0, 0.6); }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) translateX(100px); opacity: 0; }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .message-card {
+                padding: 2rem;
+                margin: 1rem;
+            }
+            
+            .interactive-elements {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .music-control {
+                top: 10px;
+                right: 10px;
+                padding: 8px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="three-canvas"></canvas>
+    
+    <div class="music-control" onclick="toggleMusic()">
+        <span id="music-icon">🎵</span> Music
+    </div>
+    
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1 class="hero-title">Happy Rakshabandhan, Tai ❤️</h1>
+            <p class="hero-subtitle">From Himesh, with endless love & gratitude</p>
+        </section>
+        
+        <!-- Message Section -->
+        <section class="message">
+            <div class="message-card">
+                <div class="message-text">
+                    <span class="typewriter">Dear Tai, on this magical day of Rakshabandhan, I want you to know how grateful I am to have you as my sister. Your love, care, and endless support have shaped me into who I am today. This bond we share is not just of blood, but of hearts connected across time and space. Thank you for being my guiding light, my protector, and my dearest friend. May our bond grow stronger with each passing day! ✨</span>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Interactive Section -->
+        <section class="interactive">
+            <h2 class="interactive-title">Touch the Magic ✨</h2>
+            <div class="interactive-elements">
+                <div class="interactive-item rakhi-item" onclick="spinRakhi()">
+                    <span class="interactive-icon">🎀</span>
+                    <h3>Sacred Rakhi</h3>
+                    <p>Tap to see the magic spin!</p>
+                </div>
+                <div class="interactive-item diya-item" onclick="lightDiya()">
+                    <span class="interactive-icon">🪔</span>
+                    <h3>Divine Diya</h3>
+                    <p>Touch to light up blessings!</p>
+                </div>
+                <div class="interactive-item blessing-item" onclick="showBlessings()">
+                    <span class="interactive-icon">🙏</span>
+                    <h3>Blessings</h3>
+                    <p>Tap for divine wishes!</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Closing Section -->
+        <section class="closing">
+            <div class="closing-text">Always your little brother, Himesh ❤️</div>
+        </section>
+    </div>
+    
+    <script>
+        // Three.js Scene Setup
+        let scene, camera, renderer, rakhis = [], diyas = [], particles = [];
+        let mouseX = 0, mouseY = 0;
+        let isAudioPlaying = false;
+        
+        function init() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ 
+                canvas: document.getElementById('three-canvas'),
+                alpha: true,
+                antialias: true
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x000000, 0);
+            
+            camera.position.z = 5;
+            
+            createRakhis();
+            createDiyas();
+            createParticles();
+            createAmbientLight();
+            
+            animate();
+        }
+        
+        function createRakhis() {
+            const rakhiGeometry = new THREE.TorusGeometry(0.3, 0.1, 8, 16);
+            const rakhiMaterial = new THREE.MeshPhongMaterial({
+                color: 0xffd700,
+                shininess: 100,
+                transparent: true,
+                opacity: 0.8
+            });
+            
+            for (let i = 0; i < 5; i++) {
+                const rakhi = new THREE.Mesh(rakhiGeometry, rakhiMaterial);
+                rakhi.position.x = (Math.random() - 0.5) * 10;
+                rakhi.position.y = (Math.random() - 0.5) * 10;
+                rakhi.position.z = (Math.random() - 0.5) * 4;
+                rakhi.rotation.x = Math.random() * Math.PI;
+                rakhi.rotation.y = Math.random() * Math.PI;
+                scene.add(rakhi);
+                rakhis.push(rakhi);
+            }
+        }
+        
+        function createDiyas() {
+            const diyaGeometry = new THREE.ConeGeometry(0.2, 0.3, 8);
+            const diyaMaterial = new THREE.MeshPhongMaterial({
+                color: 0xff6b35,
+                shininess: 50
+            });
+            
+            for (let i = 0; i < 8; i++) {
+                const diya = new THREE.Mesh(diyaGeometry, diyaMaterial);
+                diya.position.x = (Math.random() - 0.5) * 12;
+                diya.position.y = (Math.random() - 0.5) * 8;
+                diya.position.z = (Math.random() - 0.5) * 3;
+                scene.add(diya);
+                diyas.push(diya);
+                
+                // Add flame effect
+                const flameGeometry = new THREE.SphereGeometry(0.05, 8, 6);
+                const flameMaterial = new THREE.MeshBasicMaterial({
+                    color: 0xffaa00,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                const flame = new THREE.Mesh(flameGeometry, flameMaterial);
+                flame.position.copy(diya.position);
+                flame.position.y += 0.2;
+                scene.add(flame);
+            }
+        }
+        
+        function createParticles() {
+            const particleGeometry = new THREE.BufferGeometry();
+            const particleCount = 100;
+            const positions = new Float32Array(particleCount * 3);
+            
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 20;
+                positions[i + 1] = (Math.random() - 0.5) * 20;
+                positions[i + 2] = (Math.random() - 0.5) * 10;
+            }
+            
+            particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            
+            const particleMaterial = new THREE.PointsMaterial({
+                color: 0xffd700,
+                size: 0.1,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+            
+            const particleSystem = new THREE.Points(particleGeometry, particleMaterial);
+            scene.add(particleSystem);
+            particles.push(particleSystem);
+        }
+        
+        function createAmbientLight() {
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+            scene.add(ambientLight);
+            
+            const pointLight = new THREE.PointLight(0xffd700, 1, 100);
+            pointLight.position.set(0, 0, 10);
+            scene.add(pointLight);
+        }
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const time = Date.now() * 0.001;
+            
+            // Animate rakhis
+            rakhis.forEach((rakhi, index) => {
+                rakhi.rotation.x += 0.01;
+                rakhi.rotation.y += 0.02;
+                rakhi.rotation.z += 0.005;
+                rakhi.position.y += Math.sin(time + index) * 0.002;
+            });
+            
+            // Animate diyas
+            diyas.forEach((diya, index) => {
+                diya.rotation.y += 0.01;
+                diya.position.x += Math.sin(time + index * 0.5) * 0.001;
+            });
+            
+            // Animate particles
+            particles.forEach(particle => {
+                particle.rotation.y += 0.002;
+                const positions = particle.geometry.attributes.position.array;
+                for (let i = 1; i < positions.length; i += 3) {
+                    positions[i] += Math.sin(time + i) * 0.001;
+                }
+                particle.geometry.attributes.position.needsUpdate = true;
+            });
+            
+            // Camera movement based on mouse
+            camera.position.x += (mouseX * 0.0005 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 0.0005 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+            
+            renderer.render(scene, camera);
+        }
+        
+        // Mouse movement
+        document.addEventListener('mousemove', (event) => {
+            mouseX = event.clientX - window.innerWidth / 2;
+            mouseY = event.clientY - window.innerHeight / 2;
+        });
+        
+        // Touch movement for mobile
+        document.addEventListener('touchmove', (event) => {
+            if (event.touches.length > 0) {
+                mouseX = event.touches[0].clientX - window.innerWidth / 2;
+                mouseY = event.touches[0].clientY - window.innerHeight / 2;
+            }
+        });
+        
+        // Resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // Interactive Functions
+        function spinRakhi() {
+            rakhis.forEach(rakhi => {
+                rakhi.rotation.x += Math.PI;
+                rakhi.rotation.y += Math.PI;
+                rakhi.rotation.z += Math.PI;
+            });
+            createBurst(0xffd700);
+        }
+        
+        function lightDiya() {
+            createBurst(0xff6b35);
+            // Add temporary bright light
+            const brightLight = new THREE.PointLight(0xffaa00, 2, 50);
+            brightLight.position.set(0, 0, 5);
+            scene.add(brightLight);
+            setTimeout(() => scene.remove(brightLight), 1000);
+        }
+        
+        function showBlessings() {
+            createBurst(0xffffff);
+            // Add floating text effect (could be enhanced)
+        }
+        
+        function createBurst(color) {
+            const burstGeometry = new THREE.BufferGeometry();
+            const burstCount = 50;
+            const positions = new Float32Array(burstCount * 3);
+            
+            for (let i = 0; i < burstCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 2;
+                positions[i + 1] = (Math.random() - 0.5) * 2;
+                positions[i + 2] = Math.random() * 2;
+            }
+            
+            burstGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            
+            const burstMaterial = new THREE.PointsMaterial({
+                color: color,
+                size: 0.2,
+                transparent: true,
+                opacity: 1,
+                blending: THREE.AdditiveBlending
+            });
+            
+            const burst = new THREE.Points(burstGeometry, burstMaterial);
+            scene.add(burst);
+            
+            // Animate burst
+            let opacity = 1;
+            const burstAnimation = setInterval(() => {
+                opacity -= 0.05;
+                burst.material.opacity = opacity;
+                burst.rotation.y += 0.1;
+                burst.scale.multiplyScalar(1.05);
+                
+                if (opacity <= 0) {
+                    scene.remove(burst);
+                    clearInterval(burstAnimation);
+                }
+            }, 50);
+        }
+        
+        // Music toggle
+        function toggleMusic() {
+            // Note: In a real implementation, you'd add audio file
+            const icon = document.getElementById('music-icon');
+            if (isAudioPlaying) {
+                icon.textContent = '🎵';
+                isAudioPlaying = false;
+            } else {
+                icon.textContent = '🔇';
+                isAudioPlaying = true;
+            }
+        }
+        
+        // Floating particles in HTML
+        function createFloatingParticles() {
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (6 + Math.random() * 4) + 's';
+                document.body.appendChild(particle);
+                
+                setTimeout(() => {
+                    if (particle.parentNode) {
+                        particle.parentNode.removeChild(particle);
+                    }
+                }, 10000);
+            }
+        }
+        
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.3,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+        
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', () => {
+            init();
+            
+            // Observe elements for scroll animations
+            document.querySelectorAll('.message-card, .closing-text').forEach(el => {
+                observer.observe(el);
+            });
+            
+            // Create floating particles periodically
+            setInterval(createFloatingParticles, 3000);
+            createFloatingParticles();
+        });
+    </script>
+</body>
+</html>
